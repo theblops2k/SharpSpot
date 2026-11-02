@@ -43,7 +43,6 @@ Las teclas se pueden redefinir desde el menú de opciones. También hay soporte 
 Requiere .NET 10 SDK.
 
 ```
-cd src/CoolSpotPort
 dotnet build -c Release
 ```
 
