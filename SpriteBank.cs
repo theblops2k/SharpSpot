@@ -77,13 +77,19 @@ public sealed class SpriteBank
         }
     }
 
-    public const int PlayerBase = 9;                    // 22EE: indice = frame + 9 (cs1x9.xis)
+    bool attWarned;
+    public const int PlayerBase = 9;                   // 22EE: indice = frame + 9 (cs1x9.xis)
 
     // 22BF-22FF: devuelve el frame y el offset (x_off, y_off+1) de att.dat para el valor [4233].
     public bool Player(ushort v4233, out SpriteFrame frame, out bool flip, out int xOff, out int yOff)
     {
         int f = v4233 & 0x1FFF;
         flip = (v4233 & 0x8000) != 0;
+        if (4 * f + 3 >= Att.Length)   // att.dat de otra version/valor fuera de tabla: sin frame (stub), se registra una vez
+        {
+            if (!attWarned) { attWarned = true; ErrorLog.Write($"SpriteBank.Player: [4233]=0x{v4233:X4} fuera de att.dat (tam {Att.Length}, max frame {Att.Length / 4 - 1})", null); }
+            xOff = yOff = 0; frame = null!; return false;
+        }
         xOff = (short)(Att[4 * f] | (Att[4 * f + 1] << 8));
         yOff = (short)(Att[4 * f + 2] | (Att[4 * f + 3] << 8)) + 1;
         int idx = f + PlayerBase;

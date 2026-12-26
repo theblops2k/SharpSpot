@@ -12,6 +12,7 @@ public static class GameFiles
         "jamie.jam", "l1_rgb.rgb", "l1a_map.pac", "sprba.xun",
     };
     const int MinPac = 40;
+    const long ZxSize = 66016;   // zx.bum de la version soportada (1996-12-24, observed); la build de 1994 (68976 bytes) tiene otro codigo/tablas
     // Argumentos de jugador que NO activan el respaldo de desarrollo.
     static readonly string[] PlayerArgs = { "--files=", "--launcher-shot=", "--cfg=", "--nosound", "--nomusic", "--nomenu", "--nologo", "--difficulty", "--seed" };
 
@@ -31,7 +32,10 @@ public static class GameFiles
         foreach (string f in Required)
             if (!File.Exists(Path.Combine(dir, f))) return f == "zx.bum" ? "No contiene zx.bum." : $"Falta el archivo {f}.";
         int pac = Directory.EnumerateFiles(dir, "*.pac").Count();
-        return pac >= MinPac ? "" : $"Faltan archivos .pac ({pac} de {MinPac}).";
+        if (pac < MinPac) return $"Faltan archivos .pac ({pac} de {MinPac}).";
+        long zx = new FileInfo(Path.Combine(dir, "zx.bum")).Length;
+        if (zx != ZxSize) return $"Version no compatible: zx.bum tiene {zx} bytes y se necesita la version de 1996 ({ZxSize} bytes).";
+        return "";
     }
     public static bool IsValid(string dir) => Check(dir).Length == 0;
 

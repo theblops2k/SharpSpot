@@ -478,6 +478,12 @@ void main()
     [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr CreateFile(string name, uint access, uint share, IntPtr sec, uint disp, uint flags, IntPtr tmpl);
     public static void Main(string[] args)
     {
+        ErrorLog.Install();
+        try { MainInner(args); ErrorLog.MarkCleanExit(); }
+        catch (Exception ex) { ErrorLog.Write("Excepcion en Main", ex); throw; }
+    }
+    static void MainInner(string[] args)
+    {
         EnsureConsole(args);
         bool seedFixed = false;
         { int si = Array.IndexOf(args, "--seed"); if (si >= 0 && si + 1 < args.Length && uint.TryParse(args[si + 1], out uint sv)) { EntityUpdater.SeedFixed(sv); seedFixed = true; } }   // --seed N: semilla fija de F56D (32 bits), tests reproducibles
