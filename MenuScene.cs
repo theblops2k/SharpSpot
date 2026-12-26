@@ -34,7 +34,7 @@ public sealed class MenuScene
     public MenuScene(string originalDir, bool mapIntro = false, int folderLevel = -1, bool options = false)
     {
         this.mapIntro = mapIntro; optionsScene = options;
-        zx = File.ReadAllBytes(Path.Combine(originalDir, "zx.bum"));
+        zx = GameVersion.LoadZx(Path.Combine(originalDir, "zx.bum"));
         bank = new SpriteBank(originalDir, menu: true);
         up = new EntityUpdater(zx, heap) { Step4203 = 3 };   // 9F5F: [4203]=3
         up.ExtHandler = Handler;

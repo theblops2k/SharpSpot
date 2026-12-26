@@ -19,7 +19,7 @@ public sealed class MusDriver
     public bool Load(string musPath)
     {
         if (!File.Exists(musPath)) return false;
-        var f = File.ReadAllBytes(musPath);
+        var f = CoolSpotPort.GameVersion.LoadMus(musPath);
         if (f.Length <= 0x200) return false;
         Array.Clear(m); Array.Copy(f, 0x200, m, 0, Math.Min(f.Length - 0x200, m.Length));
         Loaded = true; toNextTick = 0; SetDriver(0);

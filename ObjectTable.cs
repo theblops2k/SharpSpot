@@ -100,7 +100,7 @@ public static class ObjectTable
         {
             byte[] t = Expand(src);                                 // copia limpia (el barrido anterior marcó flags en exp)
             var heap = new EntityHeap();
-            var upd = new EntityUpdater(File.ReadAllBytes(Path.Combine(zxRootDir, "Original", "zx.bum")), heap) { Difficulty41D7 = dif };
+            var upd = new EntityUpdater(GameVersion.LoadZx(Path.Combine(zxRootDir, "Original", "zx.bum")), heap) { Difficulty41D7 = dif };
             var hs = Sweep(t, 0, 0x160, out _);
             foreach (var h in hs) upd.SpawnObjectEntry(t, h.Entry, h.Type, h.X, h.Y);
             Console.WriteLine($"dificultad {dif}: entradas={hs.Count} bloques_heap={heap.NUsed} sin_portar={string.Join(",", upd.UnportedTypes)}");

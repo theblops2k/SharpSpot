@@ -496,6 +496,24 @@ void main()
         if (args.Contains("--test-launcher")) { Environment.Exit(Launcher.SelfTest(GameFiles.Dir, Path.Combine(FindProjectRoot(), "TMP"))); return; }
         if (args.Contains("--gen-launcher-assets")) { Environment.Exit(LauncherAssets.Generate(GameFiles.Dir, Path.Combine(FindProjectRoot(), "CoolSpotPort", "Assets"))); return; }
         if (args.Contains("--test-menu-nav")) { Environment.Exit(TestMenuNav()); return; }
+        if (args.Contains("--test-assets"))   // decodifica todos los .xun/.xis, .pac y .obt de una carpeta (V1/V2): cuenta frames/bytes y errores
+        {
+            string dir = args[Array.IndexOf(args, "--test-assets") + 1]; int bad = 0, n = 0;
+            foreach (string f in Directory.EnumerateFiles(dir).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+            {
+                string ext = Path.GetExtension(f).ToLowerInvariant(), nm = Path.GetFileName(f).ToLowerInvariant(), res;
+                try
+                {
+                    if (ext == ".xun" || ext == ".xis") { var fr = XunSprite.Load(f); res = $"{fr.Count} frames, {fr.Count(q => q.Width <= 0 || q.Height <= 0 || q.Pixels.Length != q.Width * q.Height)} invalidos"; if (fr.Any(q => q.Width <= 0 || q.Height <= 0 || q.Pixels.Length != q.Width * q.Height)) bad++; }
+                    else if (ext == ".pac") { var d = PlayerLogic.PacDecode(File.ReadAllBytes(f)); res = $"{d.Length} bytes"; }
+                    else if (ext == ".obt") { var d = ObjectTable.Expand(File.ReadAllBytes(f)); res = $"{d.Length} bytes expandidos"; }
+                    else continue;
+                    n++; Console.WriteLine($"OK   {nm}: {res}");
+                }
+                catch (Exception ex) { n++; bad++; Console.WriteLine($"FALLO {nm}: {ex.GetType().Name} {ex.Message}"); }
+            }
+            Console.WriteLine($"{n} archivos, {bad} fallos"); Environment.Exit(bad == 0 ? 0 : 1); return;
+        }
         if (args.Contains("--test-shothit")) { var h = new EntityHeap(); new EntityUpdater(File.ReadAllBytes(args[Array.IndexOf(args, "--test-shothit") + 1]), h).SelfTestShotHit(); return; }
         if (args.Contains("--test-pending-types")) { var h = new EntityHeap(); new EntityUpdater(File.ReadAllBytes(args[Array.IndexOf(args, "--test-pending-types") + 1]), h).SelfTestPendingTypes(); var gp = new GameState(args[Array.IndexOf(args, "--test-pending-types") + 1]); gp.Logic.SelfTestHit935B_934E(gp.PlayerOff); return; }
         if (args.Contains("--test-hit915b")) { var h = new EntityHeap(); new EntityUpdater(File.ReadAllBytes(args[Array.IndexOf(args, "--test-hit915b") + 1]), h).SelfTestHit915B(); return; }
@@ -710,7 +728,7 @@ void main()
             {
                 try
                 {
-                    var lg = new PlayerLogic(new EntityUpdater(File.ReadAllBytes(zx), new EntityHeap()));
+                    var lg = new PlayerLogic(new EntityUpdater(GameVersion.LoadZx(zx), new EntityHeap()));
                     var files = lg.LoadLevel(od, L);
                     string b = (L - 0xA).ToString();
                     string[] want = { "lb_blk.pac", "lb_rgb.rgb", "lb_con.con", $"lb{b}_map.pac", $"lb{b}_fmap.pac", $"lb{b}_obt.obt", $"lb{b}_spe.spe" };
@@ -1828,7 +1846,7 @@ public sealed partial class GameState
     // Alta del jugador (FUNC_PlayerSpawn_BE5E) con la posición inicial del nivel 0; X/Y se leen de la entidad (+0E/+10).
     public GameState(string zxPath, int demoMode = 0, int startLevel = -1)
     {
-        byte[] zxBytes = File.ReadAllBytes(zxPath);
+        byte[] zxBytes = GameVersion.LoadZx(zxPath);
         Updater = new EntityUpdater(zxBytes, Heap) { Difficulty41D7 = Program.InitialDifficulty };
         Logic = new PlayerLogic(Updater);
         Trans = new BlockTransition(Updater, Path.GetDirectoryName(Path.GetFullPath(zxPath))!);

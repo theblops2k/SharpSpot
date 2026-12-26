@@ -67,6 +67,16 @@ public static class Launcher
         int expect = Directory.EnumerateFiles(originalDir, "*", SearchOption.AllDirectories).Count();
         Chk($"copiados {n} = {expect} (progreso {last}/{total})", n == expect && last == n && total == n);
         Chk("destino valido tras copiar", GameFiles.IsValid(dest));
+        string bt = Path.Combine(dest, "bottle.xun"), zxp = Path.Combine(dest, "zx.bum"); byte[] btB = File.ReadAllBytes(bt), zxB = File.ReadAllBytes(zxp);
+        try
+        {
+            File.WriteAllBytes(bt, File.ReadAllBytes(Path.Combine(originalDir, "ukbot.xun")));   // variante UK
+            string m1 = GameFiles.Check(dest); Chk("variante UK (bottle.xun) rechazada: " + m1, m1.Contains("V1 USA"));
+            File.WriteAllBytes(bt, btB); File.WriteAllBytes(zxp, zxB.Concat(new byte[100]).ToArray());   // otro zx.bum
+            string m2 = GameFiles.Check(dest); Chk("otro zx.bum rechazado: " + m2, m2.Contains("V1 USA") && m2.Contains((zxB.Length + 100).ToString()));
+        }
+        finally { File.WriteAllBytes(bt, btB); File.WriteAllBytes(zxp, zxB); }
+        Chk("restaurado: valido otra vez", GameFiles.IsValid(dest));
         Chk("zx.bum identico", File.ReadAllBytes(Path.Combine(dest, "zx.bum")).AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(originalDir, "zx.bum"))));
         // copia cancelada antes de zx.bum: no debe parecer valida
         string d2 = Path.Combine(tmpDir, "launcher_files2"); if (Directory.Exists(d2)) Directory.Delete(d2, true);

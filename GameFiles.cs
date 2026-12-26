@@ -12,7 +12,6 @@ public static class GameFiles
         "jamie.jam", "l1_rgb.rgb", "l1a_map.pac", "sprba.xun",
     };
     const int MinPac = 40;
-    const long ZxSize = 66016;   // tamaño de zx.bum de la version soportada (Original, observed); otra version con zx.bum de 68976 bytes tiene distinto codigo/tablas
     // Argumentos de jugador que NO activan el respaldo de desarrollo.
     static readonly string[] PlayerArgs = { "--files=", "--launcher-shot=", "--cfg=", "--nosound", "--nomusic", "--nomenu", "--nologo", "--difficulty", "--seed" };
 
@@ -33,8 +32,12 @@ public static class GameFiles
             if (!File.Exists(Path.Combine(dir, f))) return f == "zx.bum" ? "No contiene zx.bum." : $"Falta el archivo {f}.";
         int pac = Directory.EnumerateFiles(dir, "*.pac").Count();
         if (pac < MinPac) return $"Faltan archivos .pac ({pac} de {MinPac}).";
+        // Solo se admite Cool Spot V1 USA (zx.bum de SizeV1 y bottle.xun de la variante USA); V2/UK y otras builds se rechazan.
         long zx = new FileInfo(Path.Combine(dir, "zx.bum")).Length;
-        if (zx != ZxSize) return $"Version no compatible: zx.bum tiene {zx} bytes y se necesita la version soportada ({ZxSize} bytes).";
+        string bottle = Path.Combine(dir, "bottle.xun");
+        long bt = File.Exists(bottle) ? new FileInfo(bottle).Length : -1;
+        if (GameVersion.FromSize(zx) != ZxVersion.V1 || bt != GameVersion.BottleUsSize)
+            return $"Versión no compatible: el port solo admite Cool Spot V1 USA (zx.bum de {GameVersion.SizeV1} bytes y bottle.xun de {GameVersion.BottleUsSize} bytes). Esta carpeta tiene zx.bum de {zx} bytes y bottle.xun de {(bt < 0 ? "0 (falta)" : bt.ToString())} bytes.";
         return "";
     }
     public static bool IsValid(string dir) => Check(dir).Length == 0;

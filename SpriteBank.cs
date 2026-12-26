@@ -53,7 +53,7 @@ public sealed class SpriteBank
     public void SetLevelSprites(string originalDir, int mode760)
     {
         Frames.RemoveRange(CommonCount, Frames.Count - CommonCount);
-        foreach (string f in LevelFileNames(File.ReadAllBytes(Path.Combine(originalDir, "zx.bum")), mode760))
+        foreach (string f in LevelFileNames(GameVersion.LoadZx(Path.Combine(originalDir, "zx.bum")), mode760))
             Frames.AddRange(XunSprite.Load(Path.Combine(originalDir, f)));
     }
 
