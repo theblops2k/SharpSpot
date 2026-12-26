@@ -16,7 +16,7 @@ Requiere tu propia copia de *Cool Spot* (versión DOS). Este programa no incluye
 
 ## Usar el release
 
-1. Descomprime `SharpSpot-0.1-x64.zip` en una carpeta con permisos de escritura.
+1. Descomprime `SharpSpot-0.3-x64.zip` en una carpeta con permisos de escritura.
 2. Ejecuta el programa y sigue los pasos de **Primer inicio**.
 3. Conserva toda la carpeta junta: el `.exe` necesita las bibliotecas que lo acompañan, y la carpeta `Files\` y los archivos `.cfg` se crean a su lado.
 
