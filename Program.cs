@@ -1713,6 +1713,9 @@ void main()
         float cxf = game.PrevCamX + (game.CurCamX - game.PrevCamX) * alpha, cyf = game.PrevCamY + (game.CurCamY - game.PrevCamY) * alpha;
         // Viewport en pantalla (16,32) 288x160 ([780]/[782], 1F0C; observed): se dibuja con la camara desplazada y el HUD tapa el exterior.
         int CameraX = (int)MathF.Round(cxf) - Hud.ViewX, CameraY = (int)MathF.Round(cyf) - Hud.ViewY;
+        // WIDESCREEN (no esta en el original): al acercarse al final del nivel (camara en su maximo [186]) el ancho extra pasa de la derecha a la izquierda, de modo que el tope del nivel queda en el borde derecho de la ventana.
+        int wl = we > 0 ? (game.Dying ? WideHudShift() : WideLeftShift(game.Updater, (int)MathF.Round(cxf), 2 * we)) : 0;   // Dying (spot de muerte, carteles de fin): cae desde el HUD, que esta centrado -> mismo desplazamiento X que el HUD
+        CameraX -= wl; cxf -= wl;
         // 1365 -> 3057: fondo parallax detras de las celdas (docs/13, ParallaxBg.cs); interpolado con la camara y el contador [2BA]
         parallax ??= new ParallaxBg(game.Logic.Gfx, palette);
         int wr = 2 * we;   // WIDESCREEN: todo el ancho extra a la DERECHA del area original (el dibujo empieza en la coordenada original; la ventana se desplaza el ancho de la franja izquierda)
@@ -1748,6 +1751,8 @@ void main()
         game.Hud?.Draw(palette, HudTex(bank, textures, palette), we > 0);
         if (we > 0) { Rlgl.DrawRenderBatchActive(); Rlgl.PopMatrix(); }
     }
+    // Desplazamiento a la izquierda (px virtuales) del dibujo del mundo en WIDESCREEN: -16 lejos del final (el borde izquierdo de la ventana = borde izquierdo del viewport original: inicio OPOO..WWW); 16 + 2e (= ancho extra) con la camara en su maximo (cs:186, F4AF/1482).
+    internal static int WideLeftShift(EntityUpdater u, int cam, int wr) => Math.Clamp(cam - (short)u.RdCs(0x186) + Hud.ViewX + wr, -Hud.ViewX, Hud.ViewX + wr);
     static Func<int, Texture2D> HudTex(SpriteBank bank, Dictionary<(SpriteFrame, byte), Texture2D> textures, Color[] palette) => i =>
     {
         var fr = bank.Frames[i]; var k = (fr, (byte)0);
@@ -1925,7 +1930,7 @@ public sealed partial class GameState
         PrevQueue = CurQueue;
         Updater.SpriteQueue.Clear(); Updater.SpriteQueueBack.Clear();                                            // cola de sprites (cs:[421F]) vacia al inicio del paso
         // 0539 call 1823: barrido de la tabla .obt (cs:[714]) con la camara; cada entrada nueva se genera (A1C8+tipo). Tipos sin portar: Updater.UnportedTypes.
-        Updater.WideRight = 2 * Program.WideExtra();                          // WIDESCREEN: ventana de activacion (barrido 1823 y 9903) ampliada a la derecha como el dibujo; 0 en ORIGINAL
+        Updater.WideLeft = Program.WideExtra() > 0 ? Math.Max(0, Program.WideLeftShift(Updater, (short)Updater.Cam744, 2 * Program.WideExtra())) : 0; Updater.WideRight = 2 * Program.WideExtra();                          // WIDESCREEN: ventana de activacion (barrido 1823 y 9903) ampliada a la derecha como el dibujo; 0 en ORIGINAL
         foreach (var h in ObjectTable.Sweep(Logic.Seg714, Updater.Cam744, Updater.Cam746, out _, Updater.WideRight))
         {
             int nb = Heap.NUsed; bool unp0 = Updater.UnportedTypes.Contains(h.Type);

@@ -156,12 +156,12 @@ public sealed partial class EntityUpdater
     public void PathMove7512(Entity e) => EntityPathMove_7512(e);
 
     // WIDESCREEN (no esta en el original): px extra a la derecha del borde derecho de la ventana de 9903 (= 2*WideExtra; el dibujo ancho agrega todo el ancho a la derecha). 0 = original.
-    public int WideRight;
+    public int WideRight, WideLeft;   // WideLeft: px extra a la izquierda (final de nivel en WIDESCREEN); 0 = original
     // FUNC_InScreenWindow_9903 (cs:9903-994E). w/h = ventana (cs:41C5 / cs:41C7). true = dentro.
     bool InScreenWindow_9903(short w, short h)
     {
         int ax = (short)(Cam744 - w);
-        if ((short)G2EA < ax) return false;
+        if ((short)G2EA < ax - WideLeft) return false;
         ax = (short)(ax + 0x120 + w + w + WideRight);
         if ((short)G2EA > ax) return false;
         ax = (short)(Cam746 - h);

@@ -3,7 +3,7 @@ namespace CoolSpotPort;
 
 // Menu Tab (port, no existe en el original): overlay semitransparente sobre el juego con 4 pestanas (Graphics, Sound, Game, Controller).
 // Navegacion: con el foco en la barra de pestanas, izquierda/derecha cambian de pestana y abajo entra en las filas; en las filas, arriba/abajo
-// seleccionan, izquierda/derecha cambian el valor (Enter/Espacio lo cicla o inicia la redefinicion), AvPag/RePag (o LB/RB) cambian de pestana, Tab/Esc cierran.
+// seleccionan, izquierda/derecha cambian el valor (Enter/Espacio lo cicla o inicia la redefinicion), AvPag/RePag (o LB/RB) cambian de pestana, Tab abre; Esc cierra (Tab dentro no hace nada).
 // Todo se aplica y se guarda al instante: Config.cfg (LivesAtStart, Fullscreen, ShowFps, MaxFps, RemoveBorders, FilterScaling, FilterPixelArt, FilterEffects, SoundVolume) y Controller.cfg (modo, teclas, botones).
 // Texto con fuente TrueType del sistema (segoeui/arial/consola/tahoma, en espacio de ventana); respaldo: MenuFont (cset.xun del juego; solo minusculas, digitos y puntuacion basica).
 public sealed class OptionsOverlay
@@ -285,7 +285,7 @@ public sealed class OptionsOverlay
         i.Left = K(KeyboardKey.Left) || K(KeyboardKey.Kp4);
         i.Right = K(KeyboardKey.Right) || K(KeyboardKey.Kp6);
         i.Activate = Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.Space) || Raylib.IsKeyPressed(KeyboardKey.KpEnter);
-        i.Close = Raylib.IsKeyPressed(KeyboardKey.Tab) || Raylib.IsKeyPressed(KeyboardKey.Escape);
+        i.Close = Raylib.IsKeyPressed(KeyboardKey.Escape);   // Tab ya no cierra ni reabre el overlay estando dentro (solo Esc)
         i.TabPrev = Raylib.IsKeyPressed(KeyboardKey.PageUp);
         i.TabNext = Raylib.IsKeyPressed(KeyboardKey.PageDown);
         int k;
